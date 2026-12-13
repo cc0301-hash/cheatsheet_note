@@ -1,6 +1,6 @@
 # Cheatsheet Note
 
-用同一个 Codex skill 把课程资料做成两种可编辑的 Word 文档。逐讲笔记适合完整复习，双面 A4 适合在限页条件下查概念、公式和例题。
+用同一个 Codex skill 把课程资料做成两种可编辑的文档（默认 Word，也支持 LaTeX）。逐讲笔记适合完整复习，双面 A4 适合在限页条件下查概念、公式和例题。
 
 | 成品 | 版式与内容 |
 | --- | --- |
@@ -24,6 +24,12 @@ $cheatsheet_note 把这些复习笔记压成一张双面 A4，保留完整公式
 ```
 
 可以先打开[逐讲笔记示例](skills/cheatsheet_note/assets/lecture-notes.docx)或[双面 A4 示例](skills/cheatsheet_note/assets/reference.docx)查看成品。两个示例均使用通用教学素材。
+
+## 生成 LaTeX 和 PDF
+
+从源码安装后，可直接说 `$cheatsheet_note 把这讲整理成双面 A4，给我 LaTeX 源码和 PDF。`
+
+两种版式都能复用 Word 版的 JSON。参见 [XeLaTeX 安装、示例命令和公式处理](skills/cheatsheet_note/references/latex.md)。
 
 ## 单独运行 Word 脚本
 
