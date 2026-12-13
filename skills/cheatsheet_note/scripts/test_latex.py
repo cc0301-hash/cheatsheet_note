@@ -26,8 +26,6 @@ def dense_example():
         for item in itertools.cycle(i for i in data['items'] if i['side'] == side):
             items.append(dict(item, id=f'T{len(items):03d}'))
             text = item_body(item)
-            for key in data['inline_math']:
-                text = text.replace(key, '')
             counts[side] += len(''.join(FORMULA.sub('', text).split()))
             if counts[side] >= target:
                 break
@@ -45,7 +43,7 @@ class LatexTests(unittest.TestCase):
         self.assertEqual(formula({'latex': r'\sqrt{x_1}'}), r'\(\sqrt{x_1}\)')
 
     def test_unmarked_equation(self):
-        with self.assertRaisesRegex(ValueError, 'inline_math'):
+        with self.assertRaisesRegex(ValueError, 'unmarked math'):
             prose('The mean is m = S / n.')
 
     def test_examples(self):

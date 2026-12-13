@@ -25,15 +25,19 @@ $cheatsheet_note 把这些复习笔记压成一张双面 A4，保留完整公式
 
 可以先打开[逐讲笔记示例](skills/cheatsheet_note/assets/lecture-notes.docx)或[双面 A4 示例](skills/cheatsheet_note/assets/reference.docx)查看成品。两个示例均使用通用教学素材。
 
-## 生成 LaTeX 和 PDF
+## 按需导出 Word 或 LaTeX
 
-从源码安装后，可直接说 `$cheatsheet_note 把这讲整理成双面 A4，给我 LaTeX 源码和 PDF。`
+从源码安装后，在 skill 目录运行。公式只写一次，使用 LaTeX 语法。Word 端通过 Pandoc 生成可编辑公式，LaTeX 端直接使用源码并用 XeLaTeX 编译。参见[依赖和公式示例](skills/cheatsheet_note/references/latex.md)。
 
-两种版式都能复用 Word 版的 JSON，含公式时须补充原生 LaTeX 表达式。参见 [XeLaTeX 安装、示例命令和公式处理](skills/cheatsheet_note/references/latex.md)。
+```sh
+python scripts/export_cheatsheet.py assets/example.json notes
+python scripts/export_cheatsheet.py assets/duplex-example.json sheet --columns 2 --format latex
+python scripts/export_cheatsheet.py assets/duplex-example.json review --columns 2 --format both
+```
 
 ## 单独运行 Word 脚本
 
-将终端切换到 skill 目录，在有 `python-docx`、`lxml`、`pypdf` 的 Python 环境中运行。用下面两条命令可以分别重建逐讲问答和双面 A4 的描述统计示例。
+安装 Pandoc 后，将终端切换到 skill 目录，在有 `python-docx`、`lxml`、`pypdf` 的 Python 环境中运行。用下面两条命令可以分别重建逐讲问答和双面 A4 的描述统计示例。
 
 ```sh
 python scripts/render_cheatsheet.py assets/example.json notes.docx

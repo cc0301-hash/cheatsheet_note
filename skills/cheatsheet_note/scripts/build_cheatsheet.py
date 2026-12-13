@@ -1,5 +1,6 @@
 """Build an editable, content-preserving cheatsheet from reviewed JSON."""
 from pathlib import Path
+from equations import FORMULA, word_formula
 from copy import deepcopy
 import argparse
 import hashlib
@@ -16,7 +17,6 @@ NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
       'm': 'http://schemas.openxmlformats.org/officeDocument/2006/math'}
 ROOT = Path(__file__).resolve().parents[1]
 CJK = re.compile(r'([\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff01-\uff60\u3000-\u303f]+)')
-FORMULA = re.compile(r'\[\[F:([\w.-]+)\]\]')
 COLORS = {'core': 'FFF0A8', 'normal': 'DAECFF', 'case': 'E0F2DD'}
 
 def item_kind(item):
@@ -47,8 +47,11 @@ def formula_text(formula):
     assert isinstance(formula.get('plain_text'), str), 'OMML needs a reviewed plain_text equivalent'
     return formula['plain_text']
 
-def read_data(path, *, check_formula=formula_text):
+def read_data(path, *, check_formula=None):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
+    if check_formula is None:
+        data['formulas'] = {k: word_formula(v) for k, v in data.get('formulas', {}).items()}
+        check_formula = formula_text
     assert isinstance(data.get('title'), str) and data['title'].strip(), 'Missing title'
     assert isinstance(data.get('sections'), dict) and data['sections'], 'Missing sections'
     assert isinstance(data.get('items'), list) and data['items'], 'Missing items'

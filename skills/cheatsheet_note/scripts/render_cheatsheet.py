@@ -4,6 +4,8 @@ import argparse
 import json
 import re
 from pathlib import Path
+from equations import FORMULA, expression, to_omml
+from lxml import etree
 
 try:
     from docx import Document
@@ -62,6 +64,7 @@ def validate(data):
     sections = data.get("sections")
     if not isinstance(sections, list) or not sections:
         raise ValueError("sections must be a non-empty array")
+    referenced = set()
     for i, section in enumerate(sections, 1):
         if not isinstance(section, dict):
             raise ValueError(f"section {i} must be an object")
@@ -87,6 +90,11 @@ def validate(data):
                 raise ValueError(f"{loc} has malformed or nested keyword/sub-answer markers")
             marks = list(MARKUP.finditer(answer))
             for match in marks:
+                ref = FORMULA.fullmatch(match[0])
+                if ref:
+                    expression(data.get('formulas', {}).get(ref[1], {}))
+                    referenced.add(ref[1])
+                    continue
                 if match[1] is not None and (not HAN.search(match[1]) or "【" in match[1] or "】" in match[1]):
                     raise ValueError(f"{loc} keyword marker must contain Chinese and not contain sub-answer labels")
             labels = [match for match in marks if match[2] is not None]
@@ -99,6 +107,8 @@ def validate(data):
                 body = answer[match.end():stop].strip()
                 if not body or not re.search(r"[\w]", body):
                     raise ValueError(f"{loc} label {match.group(0)} must have answer text")
+    if referenced != set(data.get('formulas', {})):
+        raise ValueError('Unreferenced formula in lecture notes')
     return data
 
 
@@ -169,7 +179,11 @@ def create(data, output, size=10.0, east_asian_font="Noto Sans CJK SC", legend=T
             for match in MARKUP.finditer(answer):
                 if last < match.start():
                     run(p, answer[last:match.start()])
-                if match[1] is not None:
+                ref = FORMULA.fullmatch(match[0])
+                if ref:
+                    xml, _ = to_omml(expression(data['formulas'][ref[1]]))
+                    p._p.append(etree.fromstring(xml.encode()))
+                elif match[1] is not None:
                     run(p, match[1], bold=True, color=INDEX)
                 else:
                     run(p, match.group(0), bold=True, color=SUBANSWER)

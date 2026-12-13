@@ -6,7 +6,7 @@
       "items": [
         {
           "question": "算术平均数如何计算？什么情况下容易受影响？",
-          "answer": "【计算】The arithmetic mean ([[算术平均数]]) is the sum of the observations divided by their count. For 2, 3, 4 and 7 minutes, the mean is 16 / 4 = 4 minutes. 【极端值】A single large observation can move the mean substantially because each value enters the sum.",
+          "answer": "【计算】The arithmetic mean ([[算术平均数]]) is the sum of the observations divided by their count. For 2, 3, 4 and 7 minutes, the mean is [[F:calc1]] minutes. 【极端值】A single large observation can move the mean substantially because each value enters the sum.",
           "priority": "high"
         },
         {
@@ -36,7 +36,7 @@
         },
         {
           "question": "如何计算样本方差？为什么平方偏差？",
-          "answer": "【步骤】For sample variance ([[样本方差]]), subtract the sample mean from each observation, square the deviations, add them and divide by n − 1 for n greater than one. 【平方】Squaring prevents positive and negative deviations from cancelling and gives larger deviations more weight.",
+          "answer": "【步骤】For sample variance ([[样本方差]]), subtract the sample mean from each observation, square the deviations, add them and divide by [[F:calc3]] for n greater than one. 【平方】Squaring prevents positive and negative deviations from cancelling and gives larger deviations more weight.",
           "priority": "high"
         },
         {
@@ -46,15 +46,21 @@
         },
         {
           "question": "z 分数的符号和数值分别代表什么？何时无法计算？",
-          "answer": "【含义】A z score ([[标准分数]]) expresses the signed distance from the mean in standard deviation units. A value with z = −2 lies two standard deviations below the mean. 【条件】The standard deviation used in the denominator must be positive.",
+          "answer": "【含义】A z score ([[标准分数]]) expresses the signed distance from the mean in standard deviation units. A value with [[F:calc2]] lies two standard deviations below the mean. 【条件】The standard deviation used in the denominator must be positive.",
           "priority": "secondary"
         }
       ]
     }
   ],
-  "inline_math": {
-    "16 / 4 = 4": "\\frac{16}{4}=4",
-    "z = −2": "z=-2",
-    "n − 1": "n-1"
+  "formulas": {
+    "calc1": {
+      "latex": "\\frac{16}{4}=4"
+    },
+    "calc2": {
+      "latex": "z=-2"
+    },
+    "calc3": {
+      "latex": "n-1"
+    }
   }
 }

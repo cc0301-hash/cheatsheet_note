@@ -1,13 +1,13 @@
-# LaTeX 输出
+# 从同一份 JSON 按需导出
 
 从 skill 根目录运行。逐讲问答和双面 A4 分别沿用原来的 JSON 格式和校验器，无需先生成 Word。Python 需安装 `python-docx`、`lxml`。编译需 XeLaTeX、`xeCJK`、`multicol`、`geometry`、`amsmath`、`amssymb`、`xcolor` 和 Nimbus Sans Narrow、 Liberation Serif、Noto Sans CJK SC 字体。Debian 可安装 `texlive-xetex texlive-lang-chinese fonts-liberation fonts-noto-cjk fonts-urw-base35`。
 
-```sh
-python scripts/render_latex.py assets/example.json notes.tex
-xelatex -no-shell-escape -halt-on-error notes.tex
+每份材料只整理一次。第二个参数是无扩展名的输出路径。默认 word 只生成 .docx，有 LaTeX 公式时需 Pandoc。latex 只生成 .tex 和 .pdf，双面 PDF 检查需 pypdf。both 生成三者。只需要 .tex 时可直接调用 render_latex.py。
 
-python scripts/render_latex.py assets/duplex-example.json sheet.tex --columns 2
-xelatex -no-shell-escape -halt-on-error sheet.tex
+```sh
+python scripts/export_cheatsheet.py assets/example.json notes
+python scripts/export_cheatsheet.py assets/duplex-example.json sheet --columns 2 --format latex
+python scripts/export_cheatsheet.py assets/duplex-example.json review --columns 2 --format both
 ```
 
 - 源文件可独立编辑和编译。重新生成会丢失手改内容，默认拒绝覆盖，确认需要重建时用 `--overwrite`。
@@ -16,15 +16,16 @@ xelatex -no-shell-escape -halt-on-error sheet.tex
 
 所有公式都要对照原稿录入 LaTeX，包括例题中的计算步骤。渲染器自动添加 `\( ... \)` 数学定界符。数学字段会直接写入 TeX，只编译经过审核的源码。遇到附件里的命令，应先核实其数学含义并重新录入。
 
-- 双面版的 `[[F:mean]]` 引用必须有 `formulas.mean.latex`。缺少时停止生成，先从原稿或 OMML 转录并核对。Word 所需的 runs 或 OMML 可同时保留，LaTeX 不读取 plain_text。
-- 两种版式的答案中，使用顶层 `inline_math` 将原文片段映射为公式。按字面匹配，长片段优先。常见未标注等式会触发报错，仍需逐项检查变量、分式和上下标。普通文字自动转义。
+两种版式都在答案中使用 `[[F:mean]]`，公式只在顶层定义一次。标记可重复使用。下面是 JSON 片段。
 
 ```json
 {
-  "formulas": {"mean": {"latex": "m=\\frac{S}{n}"}},
-  "inline_math": {"16 / 4 = 4": "\\frac{16}{4}=4"}
+  "answer": "【计算】The mean is [[F:mean]].",
+  "formulas": {"mean": {"latex": "m=\\frac{S}{n}"}}
 }
 ```
+
+Word 导出由 Pandoc 将公式转为可编辑的 OMML，转换失败时停止。旧双面 Word 输入仍可使用 runs 或 OMML，若同时有 latex 则优先使用 latex。导出 LaTeX 前要对照原稿为旧公式补录 latex。不要维护两套公式。普通文字自动转义，常见未标注等式会触发报错，仍需逐项检查。
 
 ## 版面与验收
 

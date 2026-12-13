@@ -200,7 +200,7 @@
       "side": "back",
       "section": "F",
       "title": "Weighted mean",
-      "answer": "[[F:weight]]. For two group means x1 and x2, use the respective group counts as the weights. The sum of the weights must be positive.",
+      "answer": "[[F:weight]]. For two group means [[F:calc2]] and [[F:calc3]], use the respective group counts as the weights. The sum of the weights must be positive.",
       "priority": "core"
     },
     {
@@ -254,7 +254,7 @@
       "side": "back",
       "section": "E",
       "title": "Typical trip time",
-      "answer": "Four trips take 2, 3, 4 and 7 minutes. Their sum is 16 minutes, so the mean is 16 / 4 = 4 minutes. The two middle times are 3 and 4 minutes, so the median is 3.5 minutes.",
+      "answer": "Four trips take 2, 3, 4 and 7 minutes. Their sum is 16 minutes, so the mean is [[F:calc1]] minutes. The two middle times are 3 and 4 minutes, so the median is 3.5 minutes.",
       "priority": "case"
     },
     {
@@ -272,7 +272,7 @@
       "side": "back",
       "section": "E",
       "title": "Combining two groups",
-      "answer": "Three trips average 4 minutes and two trips average 9 minutes. The total is 3 × 4 + 2 × 9 = 30 minutes. Dividing by all five trips gives 6 minutes per trip.",
+      "answer": "Three trips average 4 minutes and two trips average 9 minutes. The total is [[F:calc4]] minutes. Dividing by all five trips gives 6 minutes per trip.",
       "priority": "case"
     },
     {
@@ -281,7 +281,7 @@
       "side": "back",
       "section": "E",
       "title": "Measuring spread",
-      "answer": "For 2, 4 and 6 minutes, the mean is 4 minutes and the deviations are −2, 0 and 2 minutes. The squared deviations sum to 8. Dividing by 2 gives a sample variance of 4 square minutes and a sample standard deviation of 2 minutes.",
+      "answer": "For 2, 4 and 6 minutes, the mean is 4 minutes and the deviations are [[F:calc5]], 0 and 2 minutes. The squared deviations sum to 8. Dividing by 2 gives a sample variance of 4 square minutes and a sample standard deviation of 2 minutes.",
       "priority": "case"
     },
     {
@@ -305,118 +305,43 @@
   ],
   "formulas": {
     "freq": {
-      "runs": [
-        {
-          "text": "p = k / n"
-        }
-      ],
-      "plain_text": "p = k / n",
       "latex": "p=\\frac{k}{n}"
     },
     "mean": {
-      "runs": [
-        {
-          "text": "m = S / n"
-        }
-      ],
-      "plain_text": "m = S / n",
       "latex": "m=\\frac{S}{n}"
     },
     "weight": {
-      "runs": [
-        {
-          "text": "m = (w"
-        },
-        {
-          "text": "1",
-          "subscript": true
-        },
-        {
-          "text": " x"
-        },
-        {
-          "text": "1",
-          "subscript": true
-        },
-        {
-          "text": " + w"
-        },
-        {
-          "text": "2",
-          "subscript": true
-        },
-        {
-          "text": " x"
-        },
-        {
-          "text": "2",
-          "subscript": true
-        },
-        {
-          "text": ") / (w"
-        },
-        {
-          "text": "1",
-          "subscript": true
-        },
-        {
-          "text": " + w"
-        },
-        {
-          "text": "2",
-          "subscript": true
-        },
-        {
-          "text": ")"
-        }
-      ],
-      "plain_text": "m = (w1 x1 + w2 x2) / (w1 + w2)",
       "latex": "m=\\frac{w_1x_1+w_2x_2}{w_1+w_2}"
     },
     "range": {
-      "runs": [
-        {
-          "text": "R = max(x) − min(x)"
-        }
-      ],
-      "plain_text": "R = max(x) − min(x)",
       "latex": "R=\\max(x)-\\min(x)"
     },
     "dev": {
-      "runs": [
-        {
-          "text": "d = x − m"
-        }
-      ],
-      "plain_text": "d = x − m",
       "latex": "d=x-m"
     },
     "variance": {
-      "runs": [
-        {
-          "text": "v = D / (n − 1)"
-        }
-      ],
-      "plain_text": "v = D / (n − 1)",
       "latex": "v=\\frac{D}{n-1}"
     },
     "sd": {
-      "runs": [
-        {
-          "text": "s = √v"
-        }
-      ],
-      "plain_text": "s = √v",
       "latex": "s=\\sqrt{v}"
     },
     "z": {
-      "runs": [
-        {
-          "text": "z = (x − m) / s"
-        }
-      ],
-      "plain_text": "z = (x − m) / s",
       "latex": "z=\\frac{x-m}{s}"
+    },
+    "calc1": {
+      "latex": "\\frac{16}{4}=4"
+    },
+    "calc2": {
+      "latex": "x_1"
+    },
+    "calc3": {
+      "latex": "x_2"
+    },
+    "calc4": {
+      "latex": "3\\times4+2\\times9=30"
+    },
+    "calc5": {
+      "latex": "-2"
     }
   },
   "layout": {
@@ -428,12 +353,5 @@
       "font": 16.0,
       "line": 23.0
     }
-  },
-  "inline_math": {
-    "16 / 4 = 4": "\\frac{16}{4}=4",
-    "x1": "x_1",
-    "x2": "x_2",
-    "3 × 4 + 2 × 9 = 30": "3\\times4+2\\times9=30",
-    "−2": "-2"
   }
 }
