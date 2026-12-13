@@ -29,7 +29,7 @@ $cheatsheet_note 把这些复习笔记压成一张双面 A4，保留完整公式
 
 从源码安装后，可直接说 `$cheatsheet_note 把这讲整理成双面 A4，给我 LaTeX 源码和 PDF。`
 
-两种版式都能复用 Word 版的 JSON。参见 [XeLaTeX 安装、示例命令和公式处理](skills/cheatsheet_note/references/latex.md)。
+两种版式都能复用 Word 版的 JSON，含公式时须补充原生 LaTeX 表达式。参见 [XeLaTeX 安装、示例命令和公式处理](skills/cheatsheet_note/references/latex.md)。
 
 ## 单独运行 Word 脚本
 

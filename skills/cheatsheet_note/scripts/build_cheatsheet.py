@@ -37,7 +37,17 @@ def item_separator(item):
 def item_prefix(item):
     return item['id'] + ' ' + item_title(item) + item_separator(item)
 
-def read_data(path):
+def formula_text(formula):
+    if 'runs' in formula:
+        result = ''.join(x['text'] for x in formula['runs'])
+        assert result == formula.get('plain_text', result), 'Formula text does not match its runs'
+        assert all(not (x.get('superscript') and x.get('subscript')) for x in formula['runs'])
+        return result
+    assert isinstance(formula.get('omml'), str), 'Formula needs runs or OMML'
+    assert isinstance(formula.get('plain_text'), str), 'OMML needs a reviewed plain_text equivalent'
+    return formula['plain_text']
+
+def read_data(path, *, check_formula=formula_text):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
     assert isinstance(data.get('title'), str) and data['title'].strip(), 'Missing title'
     assert isinstance(data.get('sections'), dict) and data['sections'], 'Missing sections'
@@ -65,22 +75,12 @@ def read_data(path):
         assert '[[MATH' not in body, 'Convert extraction placeholders to reviewed formulas'
         for name in FORMULA.findall(body):
             assert name in data.get('formulas', {}), f'Undefined formula: {name}'
-            formula_text(data['formulas'][name])
+            check_formula(data['formulas'][name])
             referenced.add(name)
         ids.append(item['id'])
     assert len(ids) == len(set(ids)), 'Duplicate question IDs'
     assert set(data.get('formulas', {})) == referenced, 'Unreferenced formulas would be omitted from the document'
     return data
-
-def formula_text(formula):
-    if 'runs' in formula:
-        result = ''.join(x['text'] for x in formula['runs'])
-        assert result == formula.get('plain_text', result), 'Formula text does not match its runs'
-        assert all(not (x.get('superscript') and x.get('subscript')) for x in formula['runs'])
-        return result
-    assert isinstance(formula.get('omml'), str), 'Formula needs runs or OMML'
-    assert isinstance(formula.get('plain_text'), str), 'OMML needs a reviewed plain_text equivalent'
-    return formula['plain_text']
 
 def answer_text(item, data):
     return FORMULA.sub(lambda m: formula_text(data['formulas'][m.group(1)]), item_body(item))

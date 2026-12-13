@@ -20,17 +20,27 @@ def escape(text):
     return text.translate(ESCAPES)
 
 
+def prose(text):
+    if re.search(r'[=√∑∫×÷±≤≥≈−]|\d\s*/\s*\d', text):
+        raise ValueError(f'Check unmarked math and add inline_math for {text!r}')
+    return escape(text)
+
+
 def marked(text, pattern, render):
     parts = []
     start = 0
     for match in pattern.finditer(text):
-        parts.extend((escape(text[start:match.start()]), render(match)))
+        parts.extend((prose(text[start:match.start()]), render(match)))
         start = match.end()
-    return ''.join(parts) + escape(text[start:])
+    return ''.join(parts) + prose(text[start:])
 
 
 def lecture(data):
+    pattern = re.compile('|'.join([notes.MARKUP.pattern, *inline_pattern(data)]))
+
     def label(match):
+        if not match.lastindex:
+            return formula({'latex': data['inline_math'][match[0]]})
         if match[1]:
             return rf'\indexword{{{escape(match[1])}}}'
         return rf'\heading{{{escape(match[0])}}}'
@@ -43,21 +53,23 @@ def lecture(data):
             question = re.sub(r'^Q\d+[.．、:]\s*', '', item['question'].strip(), flags=re.I)
             color = notes.COLORS[item['priority']]
             yield rf'\highlight{{{color}}}{{Q{number:02d}.}} \textbf{{{escape(question)}}}\par\nobreak'
-            yield marked(item['answer'], notes.MARKUP, label) + r'\par\smallskip'
+            yield marked(item['answer'], pattern, label) + r'\par\smallskip'
 
 
 def formula(value):
-    if 'runs' not in value:
-        return escape(value['plain_text'])
-    parts = []
-    for run in value['runs']:
-        text = escape(run['text'])
-        if run.get('superscript'):
-            text = rf'\textsuperscript{{{text}}}'
-        elif run.get('subscript'):
-            text = rf'\textsubscript{{{text}}}'
-        parts.append(text)
-    return ''.join(parts)
+    source = value.get('latex')
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError('Missing reviewed latex expression for formula')
+    if any(c in source.replace(r'\%', '') for c in '$%\n\r') or r'\(' in source or r'\)' in source:
+        raise ValueError('Use a single math expression without delimiters or comments')
+    return rf'\({source}\)'
+
+
+def inline_pattern(data):
+    expressions = data.get('inline_math', {})
+    if '' in expressions:
+        raise ValueError('Empty inline_math key')
+    return [re.escape(key) for key in sorted(expressions, key=len, reverse=True)]
 
 
 def sheet(data, columns, scale):
@@ -65,11 +77,15 @@ def sheet(data, columns, scale):
     for key, color in [('core_terms', 'FFF0A8'), ('case_terms', 'E0F2DD'), ('logic_terms', 'FFDCDD')]:
         colors.update({term: color for term in data.get(key, []) if term})
     terms = [re.escape(t) for t in sorted(colors, key=len, reverse=True)]
-    pattern = re.compile('|'.join([duplex.FORMULA.pattern, *terms, r'\d+(?:[,.]\d+)*%?']))
+    pattern = re.compile('|'.join([duplex.FORMULA.pattern, *inline_pattern(data), *terms, r'\d+\s*/\s*\d+', r'\d+(?:[,.]\d+)*%?']))
 
     def highlight(match):
         if match[1]:
             return formula(data['formulas'][match[1]])
+        if match[0] in data.get('inline_math', {}):
+            return formula({'latex': data['inline_math'][match[0]]})
+        if '/' in match[0] and match[0] not in colors:
+            return prose(match[0])
         color = colors.get(match[0], 'DAECFF')
         return rf'\highlight{{{color}}}{{{escape(match[0])}}}'
 
@@ -80,11 +96,11 @@ def sheet(data, columns, scale):
         if side == 'back':
             yield r'\clearpage'
         layout = data.get('layout', {}).get(side, {})
-        size = float(layout.get('font', 6))
-        line = float(layout.get('line', size * 1.18))
+        size = float(layout.get('font', 6 if side == 'front' else 4.5))
+        line = float(layout.get('line', size + (0.3 if side == 'front' else 0.2)))
         if not (0 < size <= line and math.isfinite(line)):
             raise ValueError('Expected finite line >= font > 0')
-        yield rf'\fontsize{{{size * scale:.4f}pt}}{{{line * scale:.4f}pt}}\selectfont'
+        yield rf'\fontsize{{{size * scale:.4f}bp}}{{{line * scale:.4f}bp}}\selectfont'
         if columns > 1:
             yield rf'\begin{{multicols}}{{{columns}}}'
         previous = None
@@ -106,21 +122,23 @@ def render(path, columns=4, scale=1.0):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
     if isinstance(data['sections'], list):
         geometry = 'margin=15mm'
+        latin = r'\setmainfont{Liberation Serif}'
         body = lecture(notes.validate(data))
     else:
-        geometry = 'landscape,margin=5mm'
-        body = sheet(duplex.read_data(path), columns, scale)
+        geometry = 'landscape,margin=4mm'
+        latin = r'\IfFontExistsTF{Arial Narrow}{\setmainfont{Arial Narrow}}{\setmainfont{Nimbus Sans Narrow}}'
+        body = sheet(duplex.read_data(path, check_formula=formula), columns, scale)
     return '\n'.join([
-        r'\documentclass[a4paper]{article}',
+        r'\RequirePackage{fix-cm}', r'\documentclass[a4paper]{article}',
         rf'\usepackage[{geometry}]{{geometry}}',
-        r'''\usepackage{xeCJK,xcolor,multicol}
-\setmainfont{Liberation Serif}
-\setCJKmainfont{Noto Sans CJK SC}
+        r'\usepackage{xeCJK,xcolor,multicol,amsmath,amssymb}', latin,
+        r'''\IfFontExistsTF{Arial Unicode MS}{\setCJKmainfont{Arial Unicode MS}}{\setCJKmainfont{Noto Sans CJK SC}}
 \pagestyle{empty}
 \widowpenalty=10000
 \clubpenalty=10000
 \setlength{\parindent}{0pt}
-\setlength{\columnsep}{4mm}
+\setlength{\columnsep}{1mm}
+\setlength{\columnseprule}{0.2pt}
 \setlength{\multicolsep}{2pt}
 \setlength{\fboxsep}{0.5pt}
 \newcommand{\heading}[1]{\textcolor[HTML]{17365D}{\textbf{#1}}}

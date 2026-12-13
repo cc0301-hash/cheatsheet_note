@@ -310,7 +310,8 @@
           "text": "p = k / n"
         }
       ],
-      "plain_text": "p = k / n"
+      "plain_text": "p = k / n",
+      "latex": "p=\\frac{k}{n}"
     },
     "mean": {
       "runs": [
@@ -318,7 +319,8 @@
           "text": "m = S / n"
         }
       ],
-      "plain_text": "m = S / n"
+      "plain_text": "m = S / n",
+      "latex": "m=\\frac{S}{n}"
     },
     "weight": {
       "runs": [
@@ -368,7 +370,8 @@
           "text": ")"
         }
       ],
-      "plain_text": "m = (w1 x1 + w2 x2) / (w1 + w2)"
+      "plain_text": "m = (w1 x1 + w2 x2) / (w1 + w2)",
+      "latex": "m=\\frac{w_1x_1+w_2x_2}{w_1+w_2}"
     },
     "range": {
       "runs": [
@@ -376,7 +379,8 @@
           "text": "R = max(x) − min(x)"
         }
       ],
-      "plain_text": "R = max(x) − min(x)"
+      "plain_text": "R = max(x) − min(x)",
+      "latex": "R=\\max(x)-\\min(x)"
     },
     "dev": {
       "runs": [
@@ -384,7 +388,8 @@
           "text": "d = x − m"
         }
       ],
-      "plain_text": "d = x − m"
+      "plain_text": "d = x − m",
+      "latex": "d=x-m"
     },
     "variance": {
       "runs": [
@@ -392,7 +397,8 @@
           "text": "v = D / (n − 1)"
         }
       ],
-      "plain_text": "v = D / (n − 1)"
+      "plain_text": "v = D / (n − 1)",
+      "latex": "v=\\frac{D}{n-1}"
     },
     "sd": {
       "runs": [
@@ -400,7 +406,8 @@
           "text": "s = √v"
         }
       ],
-      "plain_text": "s = √v"
+      "plain_text": "s = √v",
+      "latex": "s=\\sqrt{v}"
     },
     "z": {
       "runs": [
@@ -408,7 +415,8 @@
           "text": "z = (x − m) / s"
         }
       ],
-      "plain_text": "z = (x − m) / s"
+      "plain_text": "z = (x − m) / s",
+      "latex": "z=\\frac{x-m}{s}"
     }
   },
   "layout": {
@@ -420,5 +428,12 @@
       "font": 16.0,
       "line": 23.0
     }
+  },
+  "inline_math": {
+    "16 / 4 = 4": "\\frac{16}{4}=4",
+    "x1": "x_1",
+    "x2": "x_2",
+    "3 × 4 + 2 × 9 = 30": "3\\times4+2\\times9=30",
+    "−2": "-2"
   }
 }
