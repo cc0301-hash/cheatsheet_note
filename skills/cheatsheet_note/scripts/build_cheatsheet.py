@@ -1,5 +1,6 @@
 """Build an editable, content-preserving cheatsheet from reviewed JSON."""
 from pathlib import Path
+from equations import FORMULA, word_formula
 from copy import deepcopy
 import argparse
 import hashlib
@@ -16,7 +17,6 @@ NS = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
       'm': 'http://schemas.openxmlformats.org/officeDocument/2006/math'}
 ROOT = Path(__file__).resolve().parents[1]
 CJK = re.compile(r'([\u2e80-\ua4cf\uac00-\ud7af\uf900-\ufaff\ufe30-\ufe4f\uff01-\uff60\u3000-\u303f]+)')
-FORMULA = re.compile(r'\[\[F:([\w.-]+)\]\]')
 COLORS = {'core': 'FFF0A8', 'normal': 'DAECFF', 'case': 'E0F2DD'}
 
 def item_kind(item):
@@ -37,8 +37,21 @@ def item_separator(item):
 def item_prefix(item):
     return item['id'] + ' ' + item_title(item) + item_separator(item)
 
-def read_data(path):
+def formula_text(formula):
+    if 'runs' in formula:
+        result = ''.join(x['text'] for x in formula['runs'])
+        assert result == formula.get('plain_text', result), 'Formula text does not match its runs'
+        assert all(not (x.get('superscript') and x.get('subscript')) for x in formula['runs'])
+        return result
+    assert isinstance(formula.get('omml'), str), 'Formula needs runs or OMML'
+    assert isinstance(formula.get('plain_text'), str), 'OMML needs a reviewed plain_text equivalent'
+    return formula['plain_text']
+
+def read_data(path, *, check_formula=None):
     data = json.loads(Path(path).read_text(encoding='utf-8'))
+    if check_formula is None:
+        data['formulas'] = {k: word_formula(v) for k, v in data.get('formulas', {}).items()}
+        check_formula = formula_text
     assert isinstance(data.get('title'), str) and data['title'].strip(), 'Missing title'
     assert isinstance(data.get('sections'), dict) and data['sections'], 'Missing sections'
     assert isinstance(data.get('items'), list) and data['items'], 'Missing items'
@@ -65,22 +78,12 @@ def read_data(path):
         assert '[[MATH' not in body, 'Convert extraction placeholders to reviewed formulas'
         for name in FORMULA.findall(body):
             assert name in data.get('formulas', {}), f'Undefined formula: {name}'
-            formula_text(data['formulas'][name])
+            check_formula(data['formulas'][name])
             referenced.add(name)
         ids.append(item['id'])
     assert len(ids) == len(set(ids)), 'Duplicate question IDs'
     assert set(data.get('formulas', {})) == referenced, 'Unreferenced formulas would be omitted from the document'
     return data
-
-def formula_text(formula):
-    if 'runs' in formula:
-        result = ''.join(x['text'] for x in formula['runs'])
-        assert result == formula.get('plain_text', result), 'Formula text does not match its runs'
-        assert all(not (x.get('superscript') and x.get('subscript')) for x in formula['runs'])
-        return result
-    assert isinstance(formula.get('omml'), str), 'Formula needs runs or OMML'
-    assert isinstance(formula.get('plain_text'), str), 'OMML needs a reviewed plain_text equivalent'
-    return formula['plain_text']
 
 def answer_text(item, data):
     return FORMULA.sub(lambda m: formula_text(data['formulas'][m.group(1)]), item_body(item))

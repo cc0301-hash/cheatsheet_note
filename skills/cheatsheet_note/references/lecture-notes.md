@@ -10,7 +10,7 @@
 
 - 中文题干直接写出技术名称，按模块连续编号 Q01、Q02……。题干加底色，黄色 `FFF2A8` 表示课堂反复强调、核心框架、主要公式、重要实验或思考题，浅蓝 `D8E9FF` 表示可考的次重点与支持细节。优先级依据课程材料判断。
 - 用一个连续的英文段落回答。每个小问按题干顺序加行内粗体深蓝 `17365D` 的 `【具体标签】`，紧接完整的答案。单一定义用一个标签；两个不同小问分别标记，独立可考的结果、步骤、条件或限制也各有落点。比较题可以用对象名做标签。标签保留全角括号，无底色。
-- 英文术语后紧邻简短的红色粗体中文索引 `C00000`。脚本输入用 `[[中文术语]]`。标签帮助找小问，索引帮助找术语，两者均保留。示例写作方式为 `【定义】The sampling interval ([[采样间隔]]) is the time between successive samples. 【公式】For equally spaced samples, Δt = 1/fₛ, where fₛ is the sampling frequency in hertz.`
+- 英文术语后紧邻简短的红色粗体中文索引 `C00000`。脚本输入用 `[[中文术语]]`。标签帮助找小问，索引帮助找术语，两者均保留。示例写作方式为 `【定义】The sampling interval ([[采样间隔]]) is the time between successive samples. 【公式】For equally spaced samples, [[F:interval]], where [[F:frequency]] is the sampling frequency in hertz.`
 - 单题内部保持连续段落，确有需要的复杂公式可单独数学排版。调整旧稿标签时，保留题号、模块、优先级、原英文、红色索引、公式及实验数据。允许自然重新分页。
 
 ## 范本、制作和复核

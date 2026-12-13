@@ -27,22 +27,18 @@
     {
       "id": "F1", "kind": "formula", "side": "back", "section": "F",
       "title": "Selection Probability",
-      "answer": "[[F:selection]]; f_i is individual fitness. Values must be nonnegative and their total positive."
+      "answer": "[[F:selection]]; [[F:fitness]] is individual fitness. Values must be nonnegative and their total positive."
     },
     {
       "id": "E1", "kind": "example", "side": "back", "section": "E",
       "title": "Normalizing Fitness",
-      "answer": "Fitness values 1, 2, 3 give total 6; divide each value by 6 to obtain 1/6, 1/3, 1/2. Check that probabilities sum to 1."
+      "answer": "Fitness values 1, 2, 3 give total 6; divide each value by 6 to obtain [[F:values]]. Check that probabilities sum to 1."
     }
   ],
   "formulas": {
-    "selection": {
-      "runs": [
-        {"text": "p"}, {"text": "i", "subscript": true},
-        {"text": " = f"}, {"text": "i", "subscript": true}, {"text": " / sum(f)"}
-      ],
-      "plain_text": "pi = fi / sum(f)"
-    }
+    "selection": {"latex": "p_i=\\frac{f_i}{\\sum_j f_j}"},
+    "fitness": {"latex": "f_i"},
+    "values": {"latex": "\\frac{1}{6},\\frac{1}{3},\\frac{1}{2}"}
   }
 }
 ```
@@ -60,6 +56,7 @@
 ## 公式和来源
 
 - `[[F:key]]` 插入 `formulas` 中的公式。所有已定义公式都必须至少引用一次；未引用或未定义都会失败。**这只能防止已录入公式被漏印，不能证明源文档公式已完整录入。** 另行核对源公式数量、顺序和含义，不固定跨课程数量。
+- 新稿只写 `latex`，不加数学定界符。Word 由 Pandoc 自动转换。以下两种字段仅用于兼容旧 Word 数据。
 - `runs` 支持真实 `superscript`、`subscript`。`plain_text` 与拼接文字一致，用于核验，不能代替上下标目视检查。
 - 复杂公式可使用 `{"omml": "<m:oMath xmlns:m=...>...</m:oMath>", "plain_text": "..."}`；保留原生 Word 数学结构，XML 只取自核对过的公式源。
 - 生成器仅支持文本、上下标和 OMML，不支持图片/表格字段。需要复杂公式图像或必要图示时，走 Documents 定制工作流，维护源式、图片和位置映射，不能给脚本塞入未知字段并假定已输出。见生产指引。
