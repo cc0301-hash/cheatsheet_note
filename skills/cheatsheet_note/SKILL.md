@@ -8,6 +8,8 @@ metadata:
 
 # 考试笔记与 A4 速查表
 
+云端仓库中优先运行根目录的 `bash scripts/setup-cloud.sh`，若存在 .venv 则先激活。用 LibreOffice 无界面导出 PDF 后核验实际页数。测试示例与分栏参数见仓库 README。
+
 ## 选择成品
 
 | 用户想拿到什么 | 做法 |

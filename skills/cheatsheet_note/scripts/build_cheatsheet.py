@@ -10,6 +10,7 @@ from lxml import etree
 from docx import Document
 from docx.shared import Mm, Pt, RGBColor
 from docx.enum.section import WD_ORIENT
+from docx.enum.text import WD_LINE_SPACING
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
@@ -93,7 +94,7 @@ def run_text(p, text, size, *, color='000000', fill=None, bold=False, superscrip
         if not chunk:
             continue
         run = p.add_run(chunk)
-        family = 'Arial Unicode MS' if CJK.fullmatch(chunk) else 'Arial Narrow'
+        family = 'Noto Sans CJK SC' if CJK.fullmatch(chunk) else 'Arial Narrow'
         run.font.name = family
         run.font.size = Pt(size)
         run.font.bold = bold
@@ -106,7 +107,7 @@ def run_text(p, text, size, *, color='000000', fill=None, bold=False, superscrip
         rp = run._element.get_or_add_rPr()
         for key in ('ascii', 'hAnsi', 'cs'):
             rp.rFonts.set(qn('w:' + key), family)
-        rp.rFonts.set(qn('w:eastAsia'), 'Arial Unicode MS')
+        rp.rFonts.set(qn('w:eastAsia'), 'Noto Sans CJK SC')
         lang = OxmlElement('w:lang')
         lang.set(qn('w:val'), 'en-US')
         lang.set(qn('w:eastAsia'), 'zh-CN')
@@ -228,6 +229,8 @@ def build(data, output, font=6, line=None, columns=4, margin=4, overwrite=False)
         run_text(p, item_title(item), local_font, color='B00020')
         run_text(p, item_separator(item), local_font)
         write_answer(p, item, data, local_font)
+        if FORMULA.search(item_body(item)):
+            p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.AT_LEAST
     doc.core_properties.title = data['title']
     doc.core_properties.subject = 'Two-sided A4 bilingual concepts and formula reference'
     doc.core_properties.author = ''
