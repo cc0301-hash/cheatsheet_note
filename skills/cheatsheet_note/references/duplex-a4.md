@@ -9,7 +9,7 @@
 
 ## 排版和验证
 
-默认横向 297 × 210 mm，一张纸双面恰好两页。内容标题常规字重深红 `B00020`，章节标题常规字重深蓝 `1F4E79`，正文黑色，英文 Arial Narrow，中文 Arial Unicode MS。四色高亮依次为概念黄 `FFF0A8`、数值和公式蓝 `DAECFF`、条件和逻辑粉 `FFDCDD`、案例绿 `E0F2DD`。
+默认横向 297 × 210 mm，一张纸双面恰好两页。内容标题常规字重深红 `B00020`，章节标题常规字重深蓝 `1F4E79`，正文黑色，英文 Arial Narrow，中文 Noto Sans CJK SC。四色高亮依次为概念黄 `FFF0A8`、数值和公式蓝 `DAECFF`、条件和逻辑粉 `FFDCDD`、案例绿 `E0F2DD`。
 
 1. 查阅[模板清单](../artifact-template.json)、[参考 Word](../assets/reference.docx) 和[预览](../assets/preview.png)。范本展示正面的中英概念和背面的公式、计算例题，可用来对照配色、栏宽和双面内容。依实际材料建立稳定条目 ID、来源映射，记录原始来源哈希，读取图表、文本框及跨段公式与说明。
 2. 按[A4 输入规范](input-format.md)撰写 JSON，从 skill 根目录运行 [build_cheatsheet.py](../scripts/build_cheatsheet.py)。正面条目在前，背面起始处分页。渲染后才可确认正面能否装下一页。

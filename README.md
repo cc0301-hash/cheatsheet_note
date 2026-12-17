@@ -7,6 +7,29 @@
 | 逐讲问答 | 中文提问，英文作答。深蓝色行内标签标出每个小问的答案，红色中文词便于检索，黄蓝底色区分复习重点。页数随知识量调整。 |
 | 双面 A4 | 默认横向两页。正面每个概念配中文简释和 2–3 句英文，背面收录公式、适用条件，以及材料中已有的计算例题。 |
 
+## 网页版 Codex 云端使用
+
+选择本仓库和包含本配置的分支，在环境的安装脚本中填入 `bash scripts/setup-cloud.sh`。首次安装需要联网。项目技能 [.agents/skills/cheatsheet_note](.agents/skills/cheatsheet_note) 通过相对符号链接复用原目录，保留 Git 的符号链接即可，无须个人安装。若技能列表未刷新，新建任务或直接要求读取 `skills/cheatsheet_note/SKILL.md`。
+
+在仓库根目录运行以下命令可复测。新任务若有 .venv，也要先激活它。
+
+```bash
+bash scripts/setup-cloud.sh
+if [ -x .venv/bin/python ]; then source .venv/bin/activate; fi
+python3 -m unittest discover -s skills/cheatsheet_note/scripts
+python3 scripts/test-cloud.py
+```
+
+脚本优先复用已满足 requirements.txt 的环境，否则使用项目虚拟环境。Debian/Ubuntu 缺少系统组件时需 root 或 sudo 安装 Python 3 和 venv、Pandoc、LibreOffice Writer/Math、Fontconfig、Noto CJK、Liberation、DejaVu 和 Poppler。无 sudo 时选用预装这些组件的镜像。可用 `soffice` 调用 LibreOffice。可选 LaTeX 编译另需 XeLaTeX 和 xeCJK，详见 [LaTeX 说明](skills/cheatsheet_note/references/latex.md)。
+
+上传课件后，可以直接发送以下请求。
+
+> $cheatsheet_note 请按讲次整理附件，制作中文提问、英文回答的 Word 讲义，再生成横向双面 A4 四栏速查表。正文最小 5 pt，公式用 OMML。用 LibreOffice 导出 PDF，确认恰好两页、无裁切，交付两份 DOCX 和对应 PDF。
+
+[示例成品](examples/cloud) 在本次测试环境中由原始 JSON 生成。复测会重写 build/ 下的同名测试文件。notes 为单页讲义，duplex-2 保留原例正反面 15 和 16 pt。duplex-4 和 duplex-5 仅在内存中移除优先级更高的 layout，使用 5 pt 正文。原例较短，另用 flow-4 和 flow-5 重复条目测试跨栏，仅用于排版验证。5 pt 适用于速查表，讲义正文仍为 6–16 pt。
+
+自制速查表时，按[输入说明](skills/cheatsheet_note/references/input-format.md)整理 JSON。需要统一字号时去掉 layout 或同步修改两面设置。用 `build_cheatsheet.py` 的 `--columns 5 --font 5` 指定五栏。含公式段落使用最小行距，允许分数和根式撑高行。用 latex 字段生成可编辑公式，旧版 runs 仅保留文本格式。不同机器可能换字体或重新分页，打印前逐页查看 PDF，横向双面通常选短边翻转。
+
 ## 安装
 
 1. 下载 [cheatsheet_note.zip](https://github.com/rwang181-oss/cheatsheet_note/releases/latest/download/cheatsheet_note.zip) 并解压。
